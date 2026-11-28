@@ -104,11 +104,11 @@ T_seasonal, win_length, win_start, lambda_sum, lambda_win = latitude1_NorthMidwe
 # initialize
 # ----------
 
-delta = 0.01                                # P. destructans decay rate, considered in [0.005, 0.03]
+delta = 0.05                                # P. destructans decay rate, considered in [0.005, 0.03]
 
 time = 365*20 # total days
-init_fractions = [0.01, 0.01, 0.10, 0.25]
-NAME_APPEND = "delta0.01_lat1NMW"
+init_fractions = [0.01, 0.05, 0.10, 0.25]
+NAME_APPEND = "delta0.05_lat1NMW"
 
 # ==========================================================================================================================
 # ==========================================================================================================================

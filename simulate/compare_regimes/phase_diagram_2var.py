@@ -104,7 +104,7 @@ res_gain = 0.02                             # resistance AFTER recovery
 # latitudinally-averaged parameters
 # ---------------------------------
 
-T_seasonal, win_length, win_start, lambda_sum, lambda_win = latitude2_SouthMidwest() # or latitude2_SouthMidwest()
+T_seasonal, win_length, win_start, lambda_sum, lambda_win = latitude1_NorthMidwest() # or latitude2_SouthMidwest()
 
 # ----------------------------------
 # phase diagram comparison variables
@@ -117,34 +117,34 @@ num_seeds = 4   # number of stochastic realizations per cell (avgd later)
 # # longterm survival: delta vs. res_gain
 # param_change = ["delta", "res_gain"]
 # parameters_list = [np.linspace(0.005,0.05,num_params), np.linspace(0,1,num_params)]
-# NAME_APPEND = "final_persistence:delta_vs_resgain_lat2SMW"
+# NAME_APPEND = "final_persistence_delta_vs_resgain_lat1NMW"
 # param1_label = r"Fungal decay rate ($\delta$)"
 # param2_label = r"Acquired resistance ($r_{\mathrm{gain}}$)"
 
 # # immune paradox 1: inf_alpha vs. res_gain
 # param_change = ["inf_alpha", "res_gain"]
 # parameters_list = [np.linspace(1,10,num_params), np.linspace(0,1,num_params)]
-# NAME_APPEND = "immune_paradox:infalpha_vs_resgain_lat1NMW"
+# NAME_APPEND = "immune_paradox_infalpha_vs_resgain_lat1NMW"
 # param1_label = r"Infection parameter ($\alpha_{\mathrm{inf}}$)"
 # param2_label = r"Acquired resistance ($r_{\mathrm{gain}}$)"
 
-# longevity: T_inf vs. delta
+# # longevity: T_inf vs. delta
 # param_change = ["T_inf", "delta"]
 # parameters_list = [np.linspace(5,45,num_params), np.linspace(0.005,0.05,num_params)]
-# NAME_APPEND = "longevity:Tinf_vs_delta_lat1NMW"
+# NAME_APPEND = "longevity_Tinf_vs_delta_lat1NMW"
 # param1_label = r"Infected period ($T_{\mathrm{inf}}$)"
 # param2_label = r"Fungal decay rate ($\delta$)"
 
 param_change = ["delta", "T_inf"]
 parameters_list = [np.linspace(0.005,0.05,num_params), np.linspace(5,45,num_params)]
-NAME_APPEND = "longevity:delta_vs_Tinf_lat2MMW"
+NAME_APPEND = "longevity_delta_vs_Tinf_lat1NMW"
 param1_label = r"Fungal decay rate ($\delta$)"
 param2_label = r"Infected period ($T_{\mathrm{inf}}$)"
 
 # # peak vs. longterm: T_inf vs. res_gain
 # param_change = ["T_inf", "res_gain"]
 # parameters_list = [np.linspace(5,45,num_params), np.linspace(0,1,num_params)]
-# NAME_APPEND = "peakvslongterm:Tinf_vs_resgain_lat2SMW"
+# NAME_APPEND = "peakvslongterm_Tinf_vs_resgain_lat2SMW"
 # param1_label = r"Infected period ($T_{\mathrm{inf}}$)"
 # param2_label = r"Acquired resistance ($r_{\mathrm{gain}}$)"
 
@@ -237,7 +237,7 @@ def main():
         fig1.savefig(out_path)  # no bbox_inches='tight'
         plt.close(fig1)
 
-    # 2. 2D Likelihood of Survival Heatmap
+    # 2. 2D Mean Population Persistence Heatmap
     fig2, axes2 = plt.subplots(nrows=rows, ncols=cols, figsize=(14, 8), constrained_layout=True)
     axes2 = axes2.ravel()
     Z_like = np.zeros(X.shape)
@@ -256,13 +256,13 @@ def main():
 
         ax.set_xlabel(param1_label)
         ax.set_ylabel(param2_label)
-        ax.set_title(f"Likelihood of Survival at Year {time // 365}", fontweight='bold')
+        ax.set_title(f"Mean Population Persistence at Year {time // 365}", fontweight='bold')
         ax.grid(False)
 
     cbar = fig2.colorbar(mesh, ax=axes2.tolist(), orientation='horizontal', fraction=0.04, pad=0.08)
-    cbar.set_label(r"Likelihood of Survival Ratio ($E[N(t)] / N_0$)", fontsize=10)
+    cbar.set_label(r"Mean Population Persistence", fontsize=10)
 
-    plt.savefig(os.path.join(FIGURES_DIR, 'phase_survival_heatmap:' + NAME_APPEND + '.pdf'), bbox_inches='tight')
+    plt.savefig(os.path.join(FIGURES_DIR, 'phase_survival_heatmap_' + NAME_APPEND + '.pdf'), bbox_inches='tight')
     plt.show()
 
 if __name__ == "__main__":

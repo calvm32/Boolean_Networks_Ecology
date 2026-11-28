@@ -106,7 +106,7 @@ res_gain = 0.02                             # resistance AFTER recovery
 # ---------------------------------
 
 T_seasonal, win_length, win_start, lambda_sum, lambda_win = latitude1_NorthMidwest() # or latitude2_SouthMidwest()
-NAME_APPEND = "lat1NMW_FINAL"
+NAME_APPEND = "lat1NMW"
 
 # ----------
 # initialize
