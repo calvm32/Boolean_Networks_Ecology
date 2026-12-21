@@ -153,6 +153,8 @@ def update_individuals(state, env, parameters, t):
         r1 = rand.uniform(0, 1)
         r2 = rand.uniform(0, 1)
 
+        if Te == 0: check = 0
+
         if Ot and not Te and not Re:
             De += 1
         elif not Te and Ot and check and r1 <= p_bouts_ot: # from hib. to arousal
