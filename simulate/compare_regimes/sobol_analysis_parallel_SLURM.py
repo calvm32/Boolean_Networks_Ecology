@@ -177,10 +177,10 @@ def evaluate_row(i, row, base_seed):
         for key in history_avg:
             history_avg[key] /= avg_over
 
-        history_avg["SC_per_index_case"] = history["SC_per_index_case"]
+        history_avg["SC"] = history["SC"]
 
         m = compute_metrics(history_avg, Hi_list, frac_infected)
-        return i, [m["P_max"], m["S_final"], m["M_final"], m["R0_empirical"]]
+        return i, [m["P_max"], m["S_final"], m["M_final"], m["SC_per_index_case"]]
 
     except Exception:
         print(f"[run] row {i} FAILED:\n{traceback.format_exc()}", file=sys.stderr, flush=True)

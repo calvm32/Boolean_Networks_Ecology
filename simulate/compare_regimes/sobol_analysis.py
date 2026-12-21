@@ -128,13 +128,13 @@ def main():
         for key in history_avg:
             history_avg[key] /= avg_over   
 
-        history_avg["SC_per_index_case"] = history["SC_per_index_case"] 
+        history_avg["SC"] = history["SC"] 
 
         m = compute_metrics(history_avg, Hi_list, frac_infected)
         Y_Pmax[i]   = m["P_max"]
         Y_Sfinal[i] = m["S_final"]
         Y_Mfinal[i] = m["M_final"]
-        Y_R0[i]     = m["R0_empirical"]
+        Y_R0[i]     = m["SC_per_index_case"]
 
         if i % 10 == 0:
             print(f"Sobol run {i}/{len(param_values)}")

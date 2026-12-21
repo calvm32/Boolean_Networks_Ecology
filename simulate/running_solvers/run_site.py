@@ -86,7 +86,7 @@ def main():
 
     history = simulate(make_initial_state(Hi_list, frac_infected), steps=time, parameters=parameters)
 
-    print(history.get("SC_per_index_case", 0) / frac_infected) if frac_infected > 0 else print("none infected")
+    print(history.get("SC", 0) / frac_infected) if frac_infected > 0 else print("none infected")
 
     plot_wMAPE(
         history=history,

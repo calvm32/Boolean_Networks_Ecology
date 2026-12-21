@@ -15,7 +15,7 @@ def simulate(initial_state, steps, parameters, Print=100):
         "In": np.empty(steps,dtype=np.int32),
         "Im": np.empty(steps,dtype=np.int32),
         "De": np.empty(steps,dtype=np.int32),
-        "SC_per_index_case": 0,
+        "SC": 0,
     }
 
     for t in range(steps):
@@ -29,7 +29,7 @@ def simulate(initial_state, steps, parameters, Print=100):
         history["De"][t] = counts["De"]
 
         state = step(state, parameters, t)
-        history["SC_per_index_case"] = state["SC_per_index_case"]
+        history["SC"] = state["SC"]
 
         if Print != False and (t % Print == 0):
             print(f"done w/ simulation at step {t}")
@@ -67,7 +67,7 @@ def count(state):
         "In": len(state["In"]),
         "Im": len(state["Im"]),
         "De": state["De"],
-        "SC_per_index_case": state["SC_per_index_case"],
+        "SC": state["SC"],
     }
 
 def perturb(params, keys, scale=0.15):
