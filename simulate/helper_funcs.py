@@ -38,17 +38,17 @@ def make_initial_state(Hi_list, frac_infected):
     empty_pop = []
     Hi_pop = []
     In_pop = []
-
+    
     for count, values in Hi_list:
         cluster_sizeMIN, cluster_sizeMAX, T_TBD, T_AD = values
-        Hi_num = round(count * frac_infected)
-        In_num = round(count * (1 - frac_infected))
+        In_num = round(count * frac_infected)     # infected 
+        Hi_num = count - In_num                   # everyone else is healthy
 
         for _ in range(Hi_num):
-            Hi_pop.append([1, 0, rand.uniform(cluster_sizeMIN, cluster_sizeMAX), 0, 0, 0, 0, T_TBD, T_AD])
+            Hi_pop.append([1, 0, rand.randint(cluster_sizeMIN, cluster_sizeMAX), 0, 0, 0, 0, T_TBD, T_AD])
 
         for _ in range(In_num):
-            In_pop.append([1, 0, rand.uniform(cluster_sizeMIN, cluster_sizeMIN), 0, 0, 0, 1, T_TBD, T_AD])
+            In_pop.append([1, 0, rand.randint(cluster_sizeMIN, cluster_sizeMAX), 0, 0, 0, 1, T_TBD, T_AD])
 
     return {
         "Hi": Hi_pop,
