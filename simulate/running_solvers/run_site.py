@@ -32,9 +32,9 @@ def load_best_params(site):
 
     # Return only the model parameters expected by simulate() (excludes fitting params like disp_r)
     param_keys = [
-        "inf_alpha", "inf_beta", "delta", "T_inf", "T_TBD", "T_AD",
+        "alpha_inf", "beta_inf", "delta", "T_inf", "T_TBD", "T_AD",
         "T_seasonal", "win_length", "win_start", "lambda_win", "lambda_sum",
-        "res_gain", "res_max", "k_imm", "theta_imm"
+        "res_gain", "sigma_res", "k_imm", "theta_imm"
     ]
     return {k: best[k] for k in param_keys}
 
@@ -72,29 +72,21 @@ def main():
     # set up initial population
     # -------------------------
     tricolor_num = initial_row["Tri_Hi"]
-    tricolor_cluster_sizeMIN = 1
-    tricolor_cluster_sizeMAX = 2
-
     bigbrown_num = initial_row["Misc_Hi"]
-    bigbrown_cluster_sizeMIN = 1
-    bigbrown_cluster_sizeMAX = 9
+    Hi_list = [[tricolor_num, list(tricolor_values())], [bigbrown_num, list(bigbrown_values())]]
 
-    Hi_list = [
-        [tricolor_num, tricolor_cluster_sizeMIN, tricolor_cluster_sizeMAX],
-        [bigbrown_num, bigbrown_cluster_sizeMIN, bigbrown_cluster_sizeMAX]
-    ]
+    frac_infected = initial_row.get("In", 0)
+    if frac_infected == 0: "zero reported as infected -- please adjust if doesn't fit the data"
 
-    num_infected = initial_row.get("In", 0)
-
-    # ----------
-    # initialize
-    # ----------
+    # ---------------
+    # run single site
+    # ---------------
     final_obs_day = sample[0][-1]
     time = final_obs_day + 365
 
-    history = simulate(make_initial_state(Hi_list, num_infected), steps=time, parameters=parameters)
+    history = simulate(make_initial_state(Hi_list, frac_infected), steps=time, parameters=parameters)
 
-    print(history.get("SC", 0) / num_infected) if num_infected > 0 else print("none infected")
+    print(history.get("SC", 0) / frac_infected) if frac_infected > 0 else print("none infected")
 
     plot_wMAPE(
         history=history,

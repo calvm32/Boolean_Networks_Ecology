@@ -1,23 +1,3 @@
-"""
-Sobol sensitivity analysis, split into three SLURM-friendly stages.
-
-    python sobol_hpc.py prepare --log2-samples 12     # 1 job : draw + save Saltelli samples
-    python sobol_hpc.py run                           # array  : each task simulates a strided slice of rows
-    python sobol_hpc.py analyze                       # 1 job : gather shards, run SALib, write CSV + PDFs
-
-Design notes
-------------
-* The Sobol sample matrix is generated ONCE (prepare) and saved to disk, so every array
-  task sees exactly the same rows and the final Y vectors line up with the sample matrix
-  that SALib.analyze expects.
-* Row i is handled by task (i % n_tasks).  Each row gets its own deterministic seeds
-  (base_seed + i*avg_over + replicate), so results do not depend on how rows are split
-  across tasks/cores or on re-runs.
-* Each task checkpoints to its own shard file and skips rows it has already done, so a
-  job that hits its wall-time limit can simply be resubmitted.
-* Inside a task, rows are spread over SLURM_CPUS_PER_TASK worker processes.
-"""
-
 import matplotlib
 matplotlib.use("Agg")   # no display on compute nodes
 
@@ -55,19 +35,17 @@ avg_over = 10
 
 def sample_params():
     return {
-        "inf_alpha": inf_alpha,
-        "inf_beta": inf_beta,
+        "alpha_inf": alpha_inf,
+        "beta_inf": beta_inf,
         "delta": delta,
         "T_inf": T_inf,
-        "T_TBD": T_TBD,
-        "T_AD": T_AD,
         "T_seasonal": T_seasonal,
         "win_length": win_length,
         "win_start": win_start,
         "lambda_win": lambda_win,
         "lambda_sum": lambda_sum,
         "res_gain": res_gain,
-        "res_max": res_max,
+        "sigma_res": sigma_res,
         "k_imm": k_imm,
         "theta_imm": theta_imm,
     }
@@ -76,40 +54,18 @@ def sample_params():
 # set up initial population
 # -------------------------
 
-num_infected = 5
-
 tricolor_num = 100
-tricolor_cluster_sizeMIN = 1
-tricolor_cluster_sizeMAX = 2
-
 bigbrown_num = 0
-bigbrown_cluster_sizeMIN = 1
-bigbrown_cluster_sizeMAX = 9
+Hi_list = [[tricolor_num, list(tricolor_values())], [bigbrown_num, list(bigbrown_values())]]
+alpha_inf, beta_inf, delta, T_inf, sigma_res, k_imm, theta_imm, res_gain, delta = default_system_params()
 
-Hi_list = [[tricolor_num, tricolor_cluster_sizeMIN, tricolor_cluster_sizeMAX],
-           [bigbrown_num, bigbrown_cluster_sizeMIN, bigbrown_cluster_sizeMAX]]
-
-# NOTICE : the remaining populations (Ot, Im) all start with 0 inhabitants
-# NOTICE : resistance starts at 0 for every bat
-
-# ---------------------------
-# system-governing parameters
-# ---------------------------
-
-inf_alpha, inf_beta = 5, 2
-delta = 0.05
-T_inf = 30
-T_TBD = 4.1
-T_AD = 88.5/1440
-
-res_max = 0.2
-k_imm, theta_imm = 1, 1
-res_gain = 0.02
-
-T_seasonal, win_length, win_start, lambda_sum, lambda_win = latitude2_SouthMidwest()
-NAME_APPEND = "lat2SMW"
-
+# -----------------------
+# sobol analysis settings
+# -----------------------
+T_seasonal, win_length, win_start, lambda_sum, lambda_win = NorthMidwest()
 time = 365*20  # total days (20 years)
+
+frac_infected = 0
 
 # Sobol base sample size: N = 2**LOG2_SAMPLES.  Total simulated parameter sets = N*(D+2) = N*10.
 #   6  ->    64 base samples ->    640 rows   (timing / test runs)
@@ -123,13 +79,13 @@ HISTORY_KEYS = ("Hi", "Ot", "In", "Im", "De")
 # ------------------------
 
 # keys in the simulation parameter dict, in the same order as PROBLEM["names"] / bounds
-RAW_KEYS = ["inf_alpha", "inf_beta", "delta", "T_inf", "res_max", "res_gain", "k_imm", "theta_imm"]
+RAW_KEYS = ["alpha_inf", "beta_inf", "delta", "T_inf", "sigma_res", "res_gain", "k_imm", "theta_imm"]
 
 PROBLEM = {
     "num_vars": 8,
     "names": [
         r"$\alpha_{\mathrm{inf}}$", r"$\beta_{\mathrm{inf}}$", r"$\delta$",
-        r"$T_{\mathrm{inf}}$", r"$r_{\mathrm{max}}$", r"$r_{\mathrm{gain}}$", r"$k_{\mathrm{imm}}$",
+        r"$T_{\mathrm{inf}}$", r"$\sigma_{\mathrm{res}}$", r"$r_{\mathrm{gain}}$", r"$k_{\mathrm{imm}}$",
         r"$\theta_{\mathrm{imm}}$"
     ],
     "bounds": [
@@ -145,7 +101,6 @@ PROBLEM = {
 }
 
 OUTPUT_NAMES = ("Pmax", "Sfinal", "Mfinal", "R0")   # order of the Y columns stored in shards
-
 
 # --------------------
 # helpers: file layout
@@ -206,7 +161,7 @@ def evaluate_row(i, row, base_seed):
     try:
         parameters = sample_params()
         for key, val in zip(RAW_KEYS, row):
-            parameters[key] = max(1.0, val) if key == "inf_alpha" else val
+            parameters[key] = max(1.0, val) if key == "alpha_inf" else val
 
         # fresh accumulators every row (never share arrays between rows)
         history_avg = {key: np.zeros(time) for key in HISTORY_KEYS}
@@ -215,7 +170,7 @@ def evaluate_row(i, row, base_seed):
             seed = base_seed + i * avg_over + j
             rand.seed(seed)
             np.random.seed(seed % (2**32))
-            history = simulate(make_initial_state(Hi_list, num_infected), time, parameters, False)
+            history = simulate(make_initial_state(Hi_list, frac_infected), time, parameters, False)
             for key in history_avg:
                 history_avg[key] += np.array(history[key])
 
@@ -224,7 +179,7 @@ def evaluate_row(i, row, base_seed):
 
         history_avg["SC"] = history["SC"]
 
-        m = compute_metrics(history_avg, Hi_list, num_infected)
+        m = compute_metrics(history_avg, Hi_list, frac_infected)
         return i, [m["P_max"], m["S_final"], m["M_final"], m["R0_empirical"]]
 
     except Exception:
@@ -427,9 +382,9 @@ def cmd_all(args):
         raise
 
 
-# ---
-# CLI
-# ---
+# ---------------------------
+# parse user-defined settings
+# ---------------------------
 
 def build_parser():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

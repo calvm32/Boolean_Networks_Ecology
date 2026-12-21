@@ -2,7 +2,7 @@
 Starting Execution: sobol_analysis_parallel_SLURM
 ===================================================
 [all] 512 MPI rank(s), N=2^12, 7300 days per simulation
-[prepare] wrote 40960 parameter sets (N=2^12, D=8) to results_and_data/20261122_112232_sobol_analysis_parallel_SLURM_LAT2SMW/results_and_data/sobol_work_lat2SMW_N4096/param_values.npy
+[prepare] wrote 40960 parameter sets (N=2^12, D=8) to results_and_data/20261122_112232_sobol_analysis_parallel_SLURM_SMW/results_and_data/sobol_work_SMW_N4096/param_values.npy
 [prepare] each row = 10 replicate simulations of 7300 days
 [run] task 0/512: 80 rows assigned, 0 already done, 80 to run on 1 worker(s)
 [run] task 1/512: 80 rows assigned, 0 already done, 80 to run on 1 worker(s)
@@ -1049,4 +1049,4 @@ Starting Execution: sobol_analysis_parallel_SLURM
 [run] task 325 finished: 80 rows in shard, 0 with NaN/failure
 [run] task 468 finished: 80 rows in shard, 0 with NaN/failure
 [analyze] 512 shard(s), 40960/40960 rows present, 0 missing, 0 failed (NaN)
-[analyze] wrote results_and_data/20261122_112232_sobol_analysis_parallel_SLURM_LAT2SMW/results_and_data/sobol_analysis_data.csv and 4 PDFs to results_and_data/20261122_112232_sobol_analysis_parallel_SLURM_LAT2SMW/results_and_data
+[analyze] wrote results_and_data/20261122_112232_sobol_analysis_parallel_SLURM_SMW/results_and_data/sobol_analysis_data.csv and 4 PDFs to results_and_data/20261122_112232_sobol_analysis_parallel_SLURM_SMW/results_and_data

@@ -2,63 +2,60 @@
 # INFORMATION ABOUT PARAMETERS + BASIC SETUP
 # ------------------------------------------
 
-# -------------------------
-# set up initial population
-# -------------------------
+# ------------------------------------------
+# set up initial population based on species
+# ------------------------------------------
 
-# first select number of bats belonging to each species
-tricolor_num = 100
-tricolor_cluster_sizeMIN = 1
-tricolor_cluster_sizeMAX = 2
+def tricolor_values():
+    tricolor_cluster_sizeMIN = 1
+    tricolor_cluster_sizeMAX = 2
+    tricolor_T_TBD = 4.1
+    tricolor_T_AD = 88.5/1440
 
-bigbrown_num = 0
-bigbrown_cluster_sizeMIN = 1
-bigbrown_cluster_sizeMAX = 9
+    return (tricolor_cluster_sizeMIN, tricolor_cluster_sizeMAX, tricolor_T_TBD, tricolor_T_AD)
 
-# hibernating non-infected bats of each species
-Hi_list = [[tricolor_num, tricolor_cluster_sizeMIN, tricolor_cluster_sizeMAX], 
-           [bigbrown_num, bigbrown_cluster_sizeMIN, bigbrown_cluster_sizeMAX]] 
+def bigbrown_values():
+    bigbrown_cluster_sizeMIN = 1
+    bigbrown_cluster_sizeMAX = 9
+    bigbrown_T_TBD = 3.3
+    bigbrown_T_AD = 5/24
 
-# NOTICE : the remaining populations (Ot, Im) all start with 0 inhabitants
-# NOTICE : resistance starts at 0 for every bat
+    return (bigbrown_cluster_sizeMIN, bigbrown_cluster_sizeMAX, bigbrown_T_TBD, bigbrown_T_AD)
 
 # ---------------------------
 # system-governing parameters
 # ---------------------------
 
-# INFECTION PATHWAYS
-inf_alpha, inf_beta = 5, 2                  # infected variables for beta distribution
-                                            # chance a hibernating bat gets infected (given that PD is on) on any given day
-                                            # low: alpha = 1, beta = 10
-                                            # moderate: alpha = 2, beta = 5
-                                            # high: alpha = 5, beta = 2
+def default_system_params():
+    # INFECTION PATHWAYS
+    alpha_inf, beta_inf = 5, 2                  # infected variables for beta distribution
+                                                # chance a hibernating bat gets infected (given that PD is on) on any given day
+                                                # low: alpha = 1, beta = 10
+                                                # moderate: alpha = 2, beta = 5
+                                                # high: alpha = 5, beta = 2
 
-delta = 0.05                                # P. destructans decay rate, considered in [0.005, 0.03]
+    delta = 0.05                                # P. destructans decay rate, considered in [0.005, 0.03]
 
-# DEATH OR RECOVERY PATHWAYS
-T_inf = 30                                  # approximate time in dayseach bat spends infirm before recovering or dying, 
-                                            # considered in [10, 40]
+    # DEATH OR RECOVERY PATHWAYS
+    T_inf = 30                                  # approximate time in dayseach bat spends infirm before recovering or dying, 
+                                                # considered in [10, 40]
 
-# BOUT and SEASONAL HIBERNATING PATHWAYS
-T_TBD = 4.1                                 # CONSTANT FOR TRICOLORED # length of torpor bout in days, 
-                                            # considered in [3.9, 4.3] for tricolored bats
-T_AD = 88.5/1440                            # CONSTANT FOR TRICOLORED # length of arousal bout in days, 
-                                            # considered in [1.74166, 5.63333] for tricolored bats
+    # -----------------
+    # types of immunity
+    # -----------------
 
-# -----------------
-# types of immunity
-# -----------------
+    sigma_res = 0.2                             # hereditary resistance of newborn, corresp. w/ rand.normalvariate(0, X)
+    k_imm, theta_imm = 1, 1                     # number of days spent in recovery before re-infection is possible
+                                                # corresp. w/ Gamma(k_imm, theta_imm)
+    res_gain = 0.02                             # resistance AFTER recovery
 
-res_max = 0.2                               # hereditary resistance of newborn, corresp. w/ rand.normalvariate(0, X)
-k_imm, theta_imm = 1, 1                     # number of days spent in recovery before re-infection is possible
-                                            # corresp. w/ Gamma(k_imm, theta_imm)
-res_gain = 0.02                             # resistance AFTER recovery
+    return alpha_inf, beta_inf, delta, T_inf, sigma_res, k_imm, theta_imm, res_gain, delta
 
 # --------------------------------------------
 # PARAMETERS AVERAGED ACROSS LATITUDINAL BANDS
 # --------------------------------------------
 
-def latitude1_NorthMidwest():
+def NorthMidwest():
     T_seasonal = 63
     win_length = 172
     win_start = 288
@@ -67,7 +64,7 @@ def latitude1_NorthMidwest():
 
     return T_seasonal, win_length, win_start, lambda_sum, lambda_win
 
-def latitude2_SouthMidwest():
+def SouthMidwest():
     T_seasonal = 55
     win_length = 160
     win_start = 280

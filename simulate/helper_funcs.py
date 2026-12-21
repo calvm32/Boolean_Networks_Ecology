@@ -1,5 +1,8 @@
+import matplotlib
 import matplotlib.pyplot as plt
+import matplotlib.ticker as ticker   
 import numpy as np
+import random as rand
 from simulate.rules import *
 
 import os
@@ -19,45 +22,52 @@ apply_publication_style()
 # setup before each run
 # ---------------------
 
-def make_initial_state(Hi_list, num_infected):
+def make_initial_state(Hi_list, frac_infected):
     # NOTICE : each inhabitant node contains the following information:
-    # [ ON/OFF, 
-    #   resistance number AKA res_num, 
-    #   clustering number AKA mu_i, 
-    #   days left infirm, 
-    #   0 for just entered hibernation OR 1 for exited hibernation at least once (to track arousal periods),
-    #   days left immune,
-    #   1 if that bat was an "index case", i.e. first infected bats introduced. used for calculating R0
+    # [ 0: ON/OFF, 
+    #   1: resistance number = res_num, 
+    #   2: clustering number = mu_i, 
+    #   3: days left infirm, 
+    #   4: 0 for just entered hibernation OR 1 for exited hibernation at least once (to track arousal periods),
+    #   5: days left immune,
+    #   6: 1 if that bat was an "index case", i.e. first infected bats introduced. used for calculating R0,
+    #   7: torpor bout duration = T_TBD,
+    #   8: arousal duration = T_AD
     # ]
     
     empty_pop = []
+    Hi_pop = []
+    In_pop = []
 
-    return{
-        "Hi": [
-                [1, 0, rand.uniform(Hi_list[i][1], Hi_list[i][2]), 0, 0, 0, 0]
-                for i in range(len(Hi_list))
-                for _ in range(Hi_list[i][0] - num_infected)
-              ],
+    for count, values in Hi_list:
+        cluster_sizeMIN, cluster_sizeMAX, T_TBD, T_AD = values
+        Hi_num = round(count * frac_infected)
+        In_num = round(count * (1 - frac_infected))
+
+        for _ in range(Hi_num):
+            Hi_pop.append([1, 0, rand.uniform(cluster_sizeMIN, cluster_sizeMAX), 0, 0, 0, 0, T_TBD, T_AD])
+
+        for _ in range(In_num):
+            In_pop.append([1, 0, rand.uniform(cluster_sizeMIN, cluster_sizeMIN), 0, 0, 0, 1, T_TBD, T_AD])
+
+    return {
+        "Hi": Hi_pop,
         "Ot": empty_pop.copy(),
-        "In": [
-                [1, 0, rand.uniform(Hi_list[i][1], Hi_list[i][2]), 0, 0, 0, 1]
-                for i in range(len(Hi_list))
-                for _ in range(num_infected)
-              ],
+        "In": In_pop,
         "Im": empty_pop.copy(),
-        "De": 0, # only need total numbers of dead
+        "De": 0,
         "Re": 1,
         "Te": 0,
         "Hu": 0,
         "PD": 0,
-        "SC": 0, # SECONDARY cases, used to calculate R0
+        "SC": 0,
     }
 
 # -------------------------------------------------------
 # metrics used for measuring data, e.g. in Sobol analysis
 # -------------------------------------------------------
 
-def compute_metrics(history, Hi_list, num_infected):
+def compute_metrics(history, Hi_list, frac_infected):
     
     N0 = 0 # total pop
     for i in range(len(Hi_list)):
@@ -110,7 +120,7 @@ def compute_metrics(history, Hi_list, num_infected):
     # -------------------------------------------------------
     # 5. R0 reproduction number: secondary inf. by single bat
     # -------------------------------------------------------
-    exact_R0 = history.get("SC", 0) / num_infected if num_infected > 0 else 0
+    exact_R0 = history.get("SC", 0) / frac_infected if frac_infected > 0 else 0
     
     return {
         "N_min": N_min,

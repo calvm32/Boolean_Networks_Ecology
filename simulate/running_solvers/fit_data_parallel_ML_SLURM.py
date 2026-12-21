@@ -38,80 +38,27 @@ init_tri = data[0]["Tri_Hi"]
 init_misc = data[0]["Misc_Hi"]
 
 tricolor_num = init_tri
-tricolor_cluster_sizeMIN = 1
-tricolor_cluster_sizeMAX = 2
-
 bigbrown_num = init_misc
-bigbrown_cluster_sizeMIN = 1
-bigbrown_cluster_sizeMAX = 9
+if bigbrown_num > 0: print("miscellaneous population counts assumed to be big brown bats -- please adjust if invalid assumption")
 
-# hibernating non-infected bats of each species
-Hi_list = [
-    [tricolor_num, tricolor_cluster_sizeMIN, tricolor_cluster_sizeMAX],
-    [bigbrown_num, bigbrown_cluster_sizeMIN, bigbrown_cluster_sizeMAX]
-]
+# -------------------------
+# set up initial population
+# -------------------------
+Hi_list = [[tricolor_num, list(tricolor_values())], [bigbrown_num, list(bigbrown_values())]]
+alpha_inf, beta_inf, delta, T_inf, sigma_res, k_imm, theta_imm, res_gain, delta = default_system_params()
 
-num_infected = data[0].get("In", 0)
+time = 3650 
+disp_r = 10 # ONLY USED FOR DATA FITTING
 
-# NOTICE : the remaining populations (Ot, Im) all start with 0 inhabitants
-# NOTICE : resistance starts at 0 for every bat
-
-# ---------------------------
-# system-governing parameters
-# ---------------------------
-
-# INFECTION PATHWAYS
-inf_alpha, inf_beta = 5, 2                  # infected variables for beta distribution
-                                            # chance a hibernating bat gets infected (given that PD is on) on any given day
-                                            # low: alpha = 1, beta = 10
-                                            # moderate: alpha = 2, beta = 5
-                                            # high: alpha = 5, beta = 2
-
-delta = 0.05                                # P. destructans decay rate, considered in [0.005, 0.03]
-
-# DEATH OR RECOVERY PATHWAYS
-T_inf = 30                                  # approximate time in dayseach bat spends infirm before recovering or dying, 
-                                            # considered in [10, 40]
-
-# BOUT and SEASONAL HIBERNATING PATHWAYS
-T_TBD = 4.1                                 # CONSTANT FOR TRICOLORED # length of torpor bout in days, 
-                                            # considered in [3.9, 4.3] for tricolored bats
-T_AD = 88.5/1440                            # CONSTANT FOR TRICOLORED # length of arousal bout in days, 
-                                            # considered in [1.74166, 5.63333] for tricolored bats
-
-# -----------------
-# types of immunity
-# -----------------
-
-res_max = 0.2                               # hereditary resistance of newborn, corresp. w/ rand.normalvariate(0, X)
-k_imm, theta_imm = 1, 1                     # number of days spent in recovery before re-infection is possible
-                                            # corresp. w/ Gamma(k_imm, theta_imm)
-res_gain = 0.02                             # resistance AFTER recovery
-
-# ---------------------------------
-# latitudinally-averaged parameters
-# ---------------------------------
-
-T_seasonal, win_length, win_start, lambda_sum, lambda_win = latitude1_NorthMidwest() # or latitude2_SouthMidwest()
-
-# ----------
-# initialize
-# ----------
-
-time = 3650             # total days
-
-disp_r = 10             # dispersion parameter # ONLY USED FOR DATA FITTING
-
+frac_infected = 0
 
 # Static parameters that do not get optimized
 FIXED_PARAMS = {
-    "inf_alpha": inf_alpha,
-    "inf_beta": inf_beta,
+    "alpha_inf": alpha_inf,
+    "beta_inf": beta_inf,
     "delta": delta,
     "T_inf": T_inf,
-    "T_TBD": T_TBD,
-    "T_AD": T_AD,
-    "res_max": res_max,
+    "sigma_res": sigma_res,
     "k_imm": k_imm,
     "theta_imm": theta_imm,
     "res_gain": res_gain,
@@ -149,7 +96,7 @@ def loss(parameters, runs=5):
 
     for _ in range(runs):
         sim = simulate(
-            make_initial_state(Hi_list, num_infected),
+            make_initial_state(Hi_list, frac_infected),
             steps=max(obs_times) + 1,
             parameters=parameters,
             Print=False
@@ -328,7 +275,7 @@ def main(site_name, output_dir):
             "wall_clock_seconds": elapsed_seconds,
             "initial_tricolor": int(tricolor_num),
             "initial_bigbrown": int(bigbrown_num),
-            "initial_infected": int(num_infected),
+            "initial_infected": int(frac_infected),
             "best_params": json_params
         }
         
@@ -340,7 +287,7 @@ def main(site_name, output_dir):
 
         # Re-simulate + save plot (covers full site timeline + 1 trailing year)
         plot_steps = max(obs_times) + 365
-        best_sim = simulate(make_initial_state(Hi_list, num_infected), steps=plot_steps, parameters=best_final_params, Print=False)
+        best_sim = simulate(make_initial_state(Hi_list, frac_infected), steps=plot_steps, parameters=best_final_params, Print=False)
         fig_path = os.path.join(output_dir, f"{site_name}_fit.png")
         
         plot_history_highlights(best_sim, 
@@ -367,7 +314,7 @@ if __name__ == "__main__":
         output_dir = os.environ.get("SIM_OUTPUT_DIR", ".")
         print(f"Dataset targeted: {site_name}")
         print(f"Output directory mapped: {output_dir}")
-        print(f"Initial Hi_list: {Hi_list}, Initial In: {num_infected}")
+        print(f"Initial Hi_list: {Hi_list}, Initial In: {frac_infected}")
             
         obs_package = []
         START_YEAR = data[0]["year"]

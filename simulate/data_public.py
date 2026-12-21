@@ -292,7 +292,7 @@ def Jug_Hole_Harrison_():
         {"year": 2003, "day": 1, "Tri_Hi": 9, "Misc_Hi": 0, "In": 0},
         {"year": 2005, "day": 1, "Tri_Hi": 8, "Misc_Hi": 0, "In": 0},
         {"year": 2007, "day": 1, "Tri_Hi": 13, "Misc_Hi": 0, "In": 0},
-        # {"year": 2009, "day": 1, "Tri_Hi": 10, "Misc_Hi": 0, "In": 0},
+        {"year": 2009, "day": 1, "Tri_Hi": 10, "Misc_Hi": 0, "In": 0},
         # {"year": 2011, "day": 1, "Tri_Hi": 1, "Misc_Hi": 0, "In": 0},
         # {"year": 2013, "day": 1, "Tri_Hi": 0, "Misc_Hi": 0, "In": 0},
         # {"year": 2015, "day": 1, "Tri_Hi": 6, "Misc_Hi": 0, "In": 0},

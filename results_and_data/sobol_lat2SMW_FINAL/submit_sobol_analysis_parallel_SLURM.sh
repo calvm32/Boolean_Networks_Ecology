@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH --job-name=sobol_analysis_parallel_SLURM
-#SBATCH --output=results_and_data/20261122_112232_sobol_analysis_parallel_SLURM_LAT2SMW/logs/job.out
-#SBATCH --error=results_and_data/20261122_112232_sobol_analysis_parallel_SLURM_LAT2SMW/logs/job.err
+#SBATCH --output=results_and_data/20261122_112232_sobol_analysis_parallel_SLURM_SMW/logs/job.out
+#SBATCH --error=results_and_data/20261122_112232_sobol_analysis_parallel_SLURM_SMW/logs/job.err
 #SBATCH --nodes=32
 #SBATCH --ntasks-per-node=16
 #SBATCH --time=16:00:00
@@ -19,7 +19,7 @@ source "/home/velcsov/cheldt/envs/bn_ecology_env/bin/activate"
 export PYTHONPATH="/home/velcsov/cheldt/BN_ecology${PYTHONPATH:+:${PYTHONPATH}}"
 
 # Export variables for Python multiprocessing (keeping variables for backwards compatibility)
-export SIM_OUTPUT_DIR="results_and_data/20261122_112232_sobol_analysis_parallel_SLURM_LAT2SMW"
+export SIM_OUTPUT_DIR="results_and_data/20261122_112232_sobol_analysis_parallel_SLURM_SMW"
 export SIM_NUM_CORES="16"
 export OMP_NUM_THREADS="1" 
 export MKL_NUM_THREADS="1"

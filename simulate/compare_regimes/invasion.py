@@ -21,24 +21,22 @@ apply_publication_style()
 
 avg_over = 20
 
-def sample_params():                                                                                                                                     
-    return {                                                                                                                                             
-        "inf_alpha": inf_alpha,                                                                                               
-        "inf_beta": inf_beta,                                               
-        "delta": delta,                                                     
-        "T_inf": T_inf,                                                     
-        "T_TBD": T_TBD,                                                     
-        "T_AD": T_AD,                                                       
-        "T_seasonal": T_seasonal,                                                                                                               
-        "win_length": win_length,                                                                                                              
-        "win_start": win_start,                                                                                                              
-        "lambda_win": lambda_win,                                           
-        "lambda_sum": lambda_sum,                                                                                                    
-        "res_gain": res_gain,                                                                                                              
-        "res_max": res_max,                                                                                                    
-        "k_imm": k_imm,   
+def sample_params():
+    return {
+        "alpha_inf": alpha_inf,
+        "beta_inf": beta_inf,
+        "delta": delta,
+        "T_inf": T_inf,
+        "T_seasonal": T_seasonal,
+        "win_length": win_length,
+        "win_start": win_start,
+        "lambda_win": lambda_win,
+        "lambda_sum": lambda_sum,
+        "res_gain": res_gain,
+        "sigma_res": sigma_res,
+        "k_imm": k_imm,
         "theta_imm": theta_imm,
-    }   
+    }
 
 # ==========================================================================================================================
 # ==========================================================================================================================
@@ -48,67 +46,20 @@ def sample_params():
 # set up initial population
 # -------------------------
 
-# first select number of bats belonging to each species
 tricolor_num = 100
-tricolor_cluster_sizeMIN = 1
-tricolor_cluster_sizeMAX = 2
-
 bigbrown_num = 0
-bigbrown_cluster_sizeMIN = 1
-bigbrown_cluster_sizeMAX = 9
-
-# hibernating non-infected bats of each species
-Hi_list = [[tricolor_num, tricolor_cluster_sizeMIN, tricolor_cluster_sizeMAX], 
-           [bigbrown_num, bigbrown_cluster_sizeMIN, bigbrown_cluster_sizeMAX]] 
-
-# NOTICE : the remaining populations (Ot, Im) all start with 0 inhabitants
-# NOTICE : resistance starts at 0 for every bat
-
-# ---------------------------
-# system-governing parameters
-# ---------------------------
-
-# INFECTION PATHWAYS
-inf_alpha, inf_beta = 5, 2                  # infected variables for beta distribution
-                                            # chance a hibernating bat gets infected (given that PD is on) on any given day
-                                            # low: alpha = 1, beta = 10
-                                            # moderate: alpha = 2, beta = 5
-                                            # high: alpha = 5, beta = 2
-
-# DEATH OR RECOVERY PATHWAYS
-T_inf = 30                                  # approximate time in dayseach bat spends infirm before recovering or dying, 
-                                            # considered in [10, 40]
-
-# BOUT and SEASONAL HIBERNATING PATHWAYS
-T_TBD = 4.1                                 # CONSTANT FOR TRICOLORED # length of torpor bout in days, 
-                                            # considered in [3.9, 4.3] for tricolored bats
-T_AD = 88.5/1440                            # CONSTANT FOR TRICOLORED # length of arousal bout in days, 
-                                            # considered in [1.74166, 5.63333] for tricolored bats
+Hi_list = [[tricolor_num, list(tricolor_values())], [bigbrown_num, list(bigbrown_values())]]
+alpha_inf, beta_inf, delta, T_inf, sigma_res, k_imm, theta_imm, res_gain, delta = default_system_params()
 
 # -----------------
-# types of immunity
+# invasion settings
 # -----------------
-
-res_max = 0.2                               # hereditary resistance of newborn, corresp. w/ rand.normalvariate(0, X)
-k_imm, theta_imm = 1, 1                     # number of days spent in recovery before re-infection is possible
-                                            # corresp. w/ Gamma(k_imm, theta_imm)
-res_gain = 0.02                             # resistance AFTER recovery
-
-# ---------------------------------
-# latitudinally-averaged parameters
-# ---------------------------------
-
-T_seasonal, win_length, win_start, lambda_sum, lambda_win = latitude1_NorthMidwest() # or latitude2_SouthMidwest()
-
-# ----------
-# initialize
-# ----------
-
-delta = 0.05                                # P. destructans decay rate, considered in [0.005, 0.03]
+T_seasonal, win_length, win_start, lambda_sum, lambda_win = NorthMidwest()
+delta = 0.05
 
 time = 365*20 # total days
 init_fractions = [0.01, 0.05, 0.10, 0.25]
-NAME_APPEND = "delta0.05_lat1NMW"
+NAME_APPEND = "delta0.05_NMW"
 
 # ==========================================================================================================================
 # ==========================================================================================================================
@@ -133,18 +84,17 @@ def main():
     t = np.arange(time)
 
     for idx, frac in enumerate(init_fractions):
-        num_infected = int(tricolor_num * frac)
         history_avg = {key: np.zeros(time, dtype=float) for key in ("Hi", "Ot", "In", "Im", "De")}
 
         for i in range(avg_over):
-            history = simulate(make_initial_state(Hi_list, num_infected), steps=time, parameters=parameters, Print=False)
+            history = simulate(make_initial_state(Hi_list, frac), steps=time, parameters=parameters, Print=False)
             for key in history_avg:
                 history_avg[key] += np.array(history[key])
 
         for key in history_avg:
             history_avg[key] /= avg_over   
         
-        m = compute_metrics(history_avg, Hi_list, num_infected)
+        m = compute_metrics(history_avg, Hi_list, int(tricolor_num * frac))
         prevalence_runs.append((frac, m["_P"]))
         persistence_runs.append((frac, m["_S"]))
 

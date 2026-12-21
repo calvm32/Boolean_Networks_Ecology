@@ -35,10 +35,10 @@ def update_environment(state, agg, parameters, t):
 
 def update_individuals(state, env, parameters, t):
     Te, Hu, PD, Re = state["Te"], state["Hu"], state["PD"], state["Re"]
-    inf_alpha, inf_beta, delta = parameters["inf_alpha"], parameters["inf_beta"], parameters["delta"]
-    T_inf, T_TBD, T_AD, T_seasonal, win_length, win_start = parameters["T_inf"], parameters["T_TBD"], parameters["T_AD"], parameters["T_seasonal"], parameters["win_length"], parameters["win_start"]
+    alpha_inf, beta_inf, delta = parameters["alpha_inf"], parameters["beta_inf"], parameters["delta"]
+    T_inf, T_seasonal, win_length, win_start = parameters["T_inf"], parameters["T_seasonal"], parameters["win_length"], parameters["win_start"]
     lambda_win, lambda_sum = parameters["lambda_win"], parameters["lambda_sum"]
-    res_gain, res_max, k_imm, theta_imm = parameters["res_gain"], parameters["res_max"], parameters["k_imm"], parameters["theta_imm"]
+    res_gain, sigma_res, k_imm, theta_imm = parameters["res_gain"], parameters["sigma_res"], parameters["k_imm"], parameters["theta_imm"]
     secondary_cases = state["SC"]
 
     # go over OLD STATE
@@ -91,7 +91,7 @@ def update_individuals(state, env, parameters, t):
     # Update Hi
     # ---------
     for i in range(len(Hi_old)):
-        Hi, res_num, cluster_num, _, _, _, _ = state["Hi"][i]
+        Hi, res_num, cluster_num, _, _, _, _, T_TBD, T_AD = state["Hi"][i]
         r1 = rand.uniform(0,1)
         r2 = rand.uniform(0,1)
 
@@ -99,7 +99,7 @@ def update_individuals(state, env, parameters, t):
         lambda_i = weight*cluster_num
         K_i = np.random.poisson(lambda_i)
 
-        p_i = np.random.beta(parameters["inf_alpha"], parameters["inf_beta"])
+        p_i = np.random.beta(parameters["alpha_inf"], parameters["beta_inf"])
         p_bat = (1 - (1-p_i)**K_i)
         p_bat = min(1, p_bat)
 
@@ -136,43 +136,45 @@ def update_individuals(state, env, parameters, t):
                     if rand.uniform(0,1) < prob_infector_is_index:
                         secondary_cases += 1
                         
-            In_next.append([1, res_num, cluster_num, mu_i, 0, 0, 0])
+            In_next.append([1, res_num, cluster_num, mu_i, 0, 0, 0, T_TBD, T_AD])
 
         elif not Te and Hi and r2 <= p_bouts:
-            Ot_next.append([1, res_num, cluster_num, 0, 1, 0, 0]) # mark [...,1] to signify next hibernating rule is p_bouts and not p_seasonal
+            Ot_next.append([1, res_num, cluster_num, 0, 1, 0, 0, T_TBD, T_AD]) # mark [...,1] to signify next hibernating rule is p_bouts and not p_seasonal
         elif Te and Hi and r2 <= p_seasonal:
-            Ot_next.append([1, res_num, cluster_num, 0, 0, 0, 0]) 
+            Ot_next.append([1, res_num, cluster_num, 0, 0, 0, 0, T_TBD, T_AD]) 
         else:
-            Hi_next.append([Hi, res_num, cluster_num, 0, 0, 0, 0])
+            Hi_next.append([Hi, res_num, cluster_num, 0, 0, 0, 0, T_TBD, T_AD])
 
     # ----------
     # Update Ot
     # ----------
     for i in range(len(Ot_old)):
-        Ot, res_num, cluster_num, _, check, _, _ = state["Ot"][i]
+        Ot, res_num, cluster_num, _, check, _, _, T_TBD, T_AD = state["Ot"][i]
         r1 = rand.uniform(0, 1)
         r2 = rand.uniform(0, 1)
 
         if Ot and not Te and not Re:
             De += 1
         elif not Te and Ot and check and r1 <= p_bouts_ot: # from hib. to arousal
-            Hi_next.append([1, res_num, cluster_num, 0, 0, 0, 0])      
+            Hi_next.append([1, res_num, cluster_num, 0, 0, 0, 0, T_TBD, T_AD])      
         elif not Te and Ot and r2 <= p_seasonal: # from aroused to hibernating
-            Hi_next.append([1, res_num, cluster_num, 0, 0, 0, 0])
+            Hi_next.append([1, res_num, cluster_num, 0, 0, 0, 0, T_TBD, T_AD])
         else:
-            Ot_next.append([Ot, res_num, cluster_num, 0, 0, check, 0])
+            Ot_next.append([Ot, res_num, cluster_num, 0, 0, check, 0, T_TBD, T_AD])
 
     # ---------
     # Update In
     # ---------
     for i in range(len(In_old)):
-        In, res_num, cluster_num, mu_i, _, _, is_IC = state["In"][i]
+        In, res_num, cluster_num, mu_i, _, _, is_IC, T_TBD, T_AD = state["In"][i]
         r1 = rand.uniform(0, 1)
         r2 = rand.uniform(0, 1)
 
         # probability of death
         p_dead = (1 - np.exp(-mu_i))*(1 + Re)
-        p_recover =  1/T_inf
+        rho = 2 if Re == 0 else 1
+        p_dead = 1 - np.exp(-mu_i*rho)
+        p_recover = 1/T_inf
 
         T_im = round(np.random.gamma(shape=k_imm, scale=theta_imm))
 
@@ -181,24 +183,24 @@ def update_individuals(state, env, parameters, t):
         elif In and r1 <= p_dead:
             De += 1
         elif In and r2 <= p_recover:
-            Im_next.append([In, res_num, cluster_num, 0, 0, T_im, 0]) # start recovery counter
+            Im_next.append([In, res_num, cluster_num, 0, 0, T_im, 0, T_TBD, T_AD]) # start recovery counter
         else:
-            In_next.append([In, res_num, cluster_num, 0, 0, 0, is_IC]) # track index cases (IC)
+            In_next.append([In, res_num, cluster_num, mu_i, 0, 0, is_IC, T_TBD, T_AD]) # track index cases (IC)
 
     # ---------
     # Update Im
     # ---------
     for i in range(len(Im_old)):
-        Im, res_num, cluster_num, _, _, T_im_i, _ = state["Im"][i]
+        Im, res_num, cluster_num, _, _, T_im_i, _, T_TBD, T_AD = state["Im"][i]
 
         if T_im_i <= 0:
             # immunity improves with infection
             new_res_num = res_num + res_gain*(1-res_num)
             new_res_num = max(0, min(1, new_res_num))
 
-            Hi_next.append([Im, new_res_num, cluster_num, 0, 0, 0, 0]) # return to hibernation
+            Hi_next.append([Im, new_res_num, cluster_num, 0, 0, 0, 0, T_TBD, T_AD]) # return to hibernation
         else:
-            Im_next.append([Im, res_num, cluster_num, 0, 0, T_im_i - 1, 0])
+            Im_next.append([Im, res_num, cluster_num, 0, 0, T_im_i - 1, 0, T_TBD, T_AD])
 
     # --------------------
     # Calculate net change
@@ -206,18 +208,18 @@ def update_individuals(state, env, parameters, t):
     parents = state["Ot"] + state["Im"]
     for parent in parents:
         r = rand.uniform(0,1)
-        _, parent_res_num, cluster_num, _, _, _, _ = parent
+        _, parent_res_num, cluster_num, _, _, _, _, T_TBD, T_AD = parent
 
         if Te and r <= p_netchange:
-            child_res_num = parent_res_num + rand.normalvariate(0, res_max)
+            child_res_num = parent_res_num + rand.normalvariate(0, sigma_res)
             child_res_num = max(0, min(1, child_res_num))
 
-            Ot_next.append([1, child_res_num, cluster_num, 0, 0, 0, 0])
+            Ot_next.append([1, child_res_num, cluster_num, 0, 0, 0, 0, T_TBD, T_AD])
         elif not Te and r <= p_netchange:
-            child_res_num = parent_res_num + rand.normalvariate(0, res_max)
+            child_res_num = parent_res_num + rand.normalvariate(0, sigma_res)
             child_res_num = max(0, min(1, child_res_num))
 
-            Ot_next.append([1, child_res_num, cluster_num, 0, 0, 0, 0])
+            Ot_next.append([1, child_res_num, cluster_num, 0, 0, 0, 0, T_TBD, T_AD])
         
     return {
         "Hi": Hi_next,
