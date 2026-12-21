@@ -128,7 +128,7 @@ def main():
         for key in history_avg:
             history_avg[key] /= avg_over   
 
-        history_avg["SC"] = history["SC"] 
+        history_avg["SC_per_index_case"] = history["SC_per_index_case"] 
 
         m = compute_metrics(history_avg, Hi_list, frac_infected)
         Y_Pmax[i]   = m["P_max"]

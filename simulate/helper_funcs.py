@@ -60,7 +60,7 @@ def make_initial_state(Hi_list, frac_infected):
         "Te": 0,
         "Hu": 0,
         "PD": 0,
-        "SC": 0,
+        "SC_per_index_case": 0,
     }
 
 # -------------------------------------------------------
@@ -120,7 +120,8 @@ def compute_metrics(history, Hi_list, frac_infected):
     # -------------------------------------------------------
     # 5. R0 reproduction number: secondary inf. by single bat
     # -------------------------------------------------------
-    exact_R0 = history.get("SC", 0) / frac_infected if frac_infected > 0 else 0
+    num_index = sum(round(count * frac_infected) for count, _ in Hi_list)   # same rounding as make_initial_state
+    exact_R0 = history.get("SC_per_index_case", 0) / num_index if num_index > 0 else 0
     
     return {
         "N_min": N_min,

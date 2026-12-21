@@ -39,7 +39,7 @@ def update_individuals(state, env, parameters, t):
     T_inf, T_seasonal, win_length, win_start = parameters["T_inf"], parameters["T_seasonal"], parameters["win_length"], parameters["win_start"]
     lambda_win, lambda_sum = parameters["lambda_win"], parameters["lambda_sum"]
     res_gain, sigma_res, k_imm, theta_imm = parameters["res_gain"], parameters["sigma_res"], parameters["k_imm"], parameters["theta_imm"]
-    secondary_cases = state["SC"]
+    secondary_cases = state["SC_per_index_case"]
 
     # go over OLD STATE
     Hi_old = state["Hi"]
@@ -229,5 +229,5 @@ def update_individuals(state, env, parameters, t):
         "In": In_next,
         "Im": Im_next,
         "De": De,
-        "SC": secondary_cases
+        "SC_per_index_case": secondary_cases
     }

@@ -539,7 +539,7 @@ def MSHC():
     return data
 
 # Wisconsin DNR Colony Counts
-def RGSC():
+def RGSC_per_index_case():
     data = [
         {"year": 2011, "day": 31, "Tri_Hi": 48, "Misc_Hi": 0, "In": 0},
         {"year": 2012, "day": 31, "Tri_Hi": 42, "Misc_Hi": 0, "In": 0},
@@ -582,7 +582,7 @@ def BOC():
     return data
 
 # Wisconsin DNR Colony Counts
-def PPSC():
+def PPSC_per_index_case():
     data = [
         {"year": 2011, "day": 31, "Tri_Hi": 37, "Misc_Hi": 0, "In": 0},
         {"year": 2012, "day": 31, "Tri_Hi": 43, "Misc_Hi": 0, "In": 0},
