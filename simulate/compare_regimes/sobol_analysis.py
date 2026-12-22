@@ -52,7 +52,7 @@ def sample_params():
 tricolor_num = 100
 bigbrown_num = 0
 Hi_list = [[tricolor_num, list(tricolor_values())], [bigbrown_num, list(bigbrown_values())]]
-alpha_inf, beta_inf, delta, T_inf, sigma_res, k_imm, theta_imm, res_gain, delta = default_system_params()
+alpha_inf, beta_inf, delta, T_inf, sigma_res, k_imm, theta_imm, res_gain, shed = disease_params()
 
 # -----------------------
 # sobol analysis settings
@@ -82,12 +82,11 @@ def main():
     os.makedirs(FIGURES_DIR, exist_ok=True)
 
     problem = {
-        "num_vars": 8,
-        # Formatted cleanly to match LaTeX parameter standards
+        "num_vars": 9,
         "names": [
             r"$\alpha_{\mathrm{inf}}$", r"$\beta_{\mathrm{inf}}$", r"$\delta$",
             r"$T_{\mathrm{inf}}$", r"$\sigma_{\mathrm{res}}$", r"$r_{\mathrm{gain}}$", r"$k_{\mathrm{imm}}$",
-            r"$\theta_{\mathrm{imm}}$"
+            r"$\theta_{\mathrm{imm}}$", r"$s_{\mathrm{shed}}$"
         ],
         "bounds": [
             [1, 5],
@@ -98,6 +97,7 @@ def main():
             [0, 1],
             [0.1, 10],
             [0, 30],
+            [0, 1]
         ],
     }
 
@@ -114,7 +114,7 @@ def main():
     for i, row in enumerate(param_values):
         for name, val in zip(problem["names"], row):
             # map back parameter dictionary keys correctly
-            raw_keys = ["alpha_inf", "beta_inf", "delta", "T_inf", "sigma_res", "res_gain", "k_imm", "theta_imm"]
+            raw_keys = ["alpha_inf", "beta_inf", "delta", "T_inf", "sigma_res", "res_gain", "k_imm", "theta_imm", "shed"]
             for r_key, p_name in zip(raw_keys, problem["names"]):
                 if p_name == name:
                     parameters[r_key] = max(1.0, val) if r_key == "alpha_inf" else val

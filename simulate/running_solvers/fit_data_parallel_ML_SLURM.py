@@ -45,7 +45,7 @@ if bigbrown_num > 0: print("miscellaneous population counts assumed to be big br
 # set up initial population
 # -------------------------
 Hi_list = [[tricolor_num, list(tricolor_values())], [bigbrown_num, list(bigbrown_values())]]
-alpha_inf, beta_inf, delta, T_inf, sigma_res, k_imm, theta_imm, res_gain, delta = default_system_params()
+alpha_inf, beta_inf, delta, T_inf, sigma_res, k_imm, theta_imm, res_gain, shed = disease_params()
 
 time = 3650 
 disp_r = 10 # ONLY USED FOR DATA FITTING
@@ -62,6 +62,7 @@ FIXED_PARAMS = {
     "k_imm": k_imm,
     "theta_imm": theta_imm,
     "res_gain": res_gain,
+    "shed": shed,
 }
 
 # Parameters to Optimize (Search Space)

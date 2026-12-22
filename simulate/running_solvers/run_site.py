@@ -34,7 +34,7 @@ def load_best_params(site):
     param_keys = [
         "alpha_inf", "beta_inf", "delta", "T_inf", "T_TBD", "T_AD",
         "T_seasonal", "win_length", "win_start", "lambda_win", "lambda_sum",
-        "res_gain", "sigma_res", "k_imm", "theta_imm"
+        "res_gain", "sigma_res", "k_imm", "theta_imm", "shed"
     ]
     return {k: best[k] for k in param_keys}
 

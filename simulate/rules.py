@@ -5,7 +5,7 @@ def update_environment(state, agg, parameters, t):
     Te, Hu, PD, Re = state["Te"], state["Hu"], state["PD"], state["Re"]
     Ot_any, Hi_any, In_any, Im_any = agg["Ot_any"], agg["Hi_any"], agg["In_any"], agg["Im_any"]
     Ot_sum, Hi_sum, In_sum, Im_sum = agg["Ot_sum"], agg["Hi_sum"], agg["In_sum"], agg["Im_sum"]
-    delta, win_start, win_length = parameters["delta"], parameters["win_start"], parameters["win_length"]
+    delta, win_start, win_length, shed = parameters["delta"], parameters["win_start"], parameters["win_length"], parameters["shed"]
 
     Re_next = Re
     Hu_next = Hu
@@ -19,7 +19,7 @@ def update_environment(state, agg, parameters, t):
 
     total = Ot_sum + Hi_sum + In_sum + Im_sum
 
-    PD_next = (1-delta)*PD + In_sum / total if total else (1-delta)*PD
+    PD_next = (1-delta)*PD + shed*(In_sum / total) if total else (1-delta)*PD
 
     # update Te
     day = t % 365
@@ -35,7 +35,7 @@ def update_environment(state, agg, parameters, t):
 
 def update_individuals(state, env, parameters, t):
     Te, Hu, PD, Re = state["Te"], state["Hu"], state["PD"], state["Re"]
-    alpha_inf, beta_inf, delta = parameters["alpha_inf"], parameters["beta_inf"], parameters["delta"]
+    alpha_inf, beta_inf, delta, shed = parameters["alpha_inf"], parameters["beta_inf"], parameters["delta"], parameters["shed"]
     T_inf, T_seasonal, win_length, win_start = parameters["T_inf"], parameters["T_seasonal"], parameters["win_length"], parameters["win_start"]
     lambda_win, lambda_sum = parameters["lambda_win"], parameters["lambda_sum"]
     res_gain, sigma_res, k_imm, theta_imm = parameters["res_gain"], parameters["sigma_res"], parameters["k_imm"], parameters["theta_imm"]

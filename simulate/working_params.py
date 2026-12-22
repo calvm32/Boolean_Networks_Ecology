@@ -22,11 +22,11 @@ def bigbrown_values():
 
     return (bigbrown_cluster_sizeMIN, bigbrown_cluster_sizeMAX, bigbrown_T_TBD, bigbrown_T_AD)
 
-# ---------------------------
-# system-governing parameters
-# ---------------------------
+# ----------------------------
+# disease-governing parameters
+# ----------------------------
 
-def default_system_params():
+def disease_params():
     # INFECTION PATHWAYS
     alpha_inf, beta_inf = 5, 2                  # infected variables for beta distribution
                                                 # chance a hibernating bat gets infected (given that PD is on) on any given day
@@ -35,6 +35,7 @@ def default_system_params():
                                                 # high: alpha = 5, beta = 2
 
     delta = 0.05                                # P. destructans decay rate, considered in [0.005, 0.03]
+    shed = 0.5                                  # spore units shed per infected bat per day, considered in [0,1] (1.0 = old behaviour)
 
     # DEATH OR RECOVERY PATHWAYS
     T_inf = 30                                  # approximate time in dayseach bat spends infirm before recovering or dying, 
@@ -49,11 +50,11 @@ def default_system_params():
                                                 # corresp. w/ Gamma(k_imm, theta_imm)
     res_gain = 0.02                             # resistance AFTER recovery
 
-    return alpha_inf, beta_inf, delta, T_inf, sigma_res, k_imm, theta_imm, res_gain, delta
+    return alpha_inf, beta_inf, delta, T_inf, sigma_res, k_imm, theta_imm, res_gain, shed
 
-# --------------------------------------------
-# PARAMETERS AVERAGED ACROSS LATITUDINAL BANDS
-# --------------------------------------------
+# -----------------------------
+# location-dependent parameters
+# -----------------------------
 
 def NorthMidwest():
     T_seasonal = 63

@@ -113,7 +113,7 @@ def compute_metrics(history, Hi_list, frac_infected):
     # 4. disease invasion rate: I_new(t) = In(t+1) - In(t)
     # ----------------------------------------------------
     In_arr = np.array(history["In"])
-    I_new = np.diff(In_arr, prepend=In_arr[0])                      # new infections per day
+    I_new = np.diff(In_arr, prepend=In_arr[0])                      # increase in infections per day
     with np.errstate(invalid='ignore', divide='ignore'):
         I_rate = np.where(alive > 0, I_new / alive, 0.0)            # per-capita rate
 
