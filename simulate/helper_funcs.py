@@ -175,6 +175,7 @@ def plot_history(history, sample=[]):
     if len(sample) != 0:
         obs_times = sample[0]
         obs_Ot = sample[1]
+        ax2.plot(t, history["Hi"], label="Simulated Hi (what the data count)", color=COLORS["Hi"], linewidth=1.8, linestyle='--')
         ax2.scatter(obs_times, obs_Ot, label="Observed Field Data", color=COLORS["In"], s=30, zorder=5, edgecolor='black', linewidth=0.5)
 
     ax2.set_xlabel("Time Step (Days)")
@@ -220,6 +221,7 @@ def plot_history_highlights(history, win_length, win_start, T_seasonal, sample=[
     if len(sample) != 0:
         obs_times = sample[0]
         obs_Ot = sample[1]
+        ax2.plot(t, history["Hi"], label="Simulated Hi (what the data count)", color=COLORS["Hi"], linewidth=1.8, linestyle='--')
         ax2.scatter(obs_times, obs_Ot, label="Observed Field Data", color=COLORS["In"], s=30, zorder=5, edgecolor='black', linewidth=0.5)
 
     ax2.set_xlabel("Time Step (Days)")
