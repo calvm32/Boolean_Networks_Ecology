@@ -100,7 +100,7 @@ PROBLEM = {
     ],
 }
 
-OUTPUT_NAMES = ("Pmax", "Sfinal", "Mfinal", "R0")   # order of the Y columns stored in shards
+OUTPUT_NAMES = ("Pmax", "Sfinal", "Mfinal", "SCperIC")   # order of the Y columns stored in shards
 
 # --------------------
 # helpers: file layout
@@ -157,7 +157,7 @@ def cmd_prepare(args):
 # --------------------------
 
 def evaluate_row(i, row, base_seed):
-    """Run avg_over replicates for one Sobol row and return (i, [Pmax, Sfinal, Mfinal, R0])."""
+    """Run avg_over replicates for one Sobol row and return (i, [Pmax, Sfinal, Mfinal, SCperIC])."""
     try:
         parameters = sample_params()
         for key, val in zip(RAW_KEYS, row):
@@ -315,17 +315,17 @@ def cmd_analyze(args):
     np.savez(os.path.join(wd, "sobol_raw_outputs.npz"), param_values=param_values, Y=Y,
              output_names=np.array(OUTPUT_NAMES))
 
-    Y_Pmax, Y_Sfinal, Y_Mfinal, Y_R0 = (Y[:, k] for k in range(4))
+    Y_Pmax, Y_Sfinal, Y_Mfinal, Y_SCperIC = (Y[:, k] for k in range(4))
 
     Si_P = sobol.analyze(PROBLEM, Y_Pmax, calc_second_order=False, print_to_console=False)
     Si_S = sobol.analyze(PROBLEM, Y_Sfinal, calc_second_order=False, print_to_console=False)
     Si_M = sobol.analyze(PROBLEM, Y_Mfinal, calc_second_order=False, print_to_console=False)
-    Si_R0 = sobol.analyze(PROBLEM, Y_R0, calc_second_order=False, print_to_console=False)
+    Si_SCperIC = sobol.analyze(PROBLEM, Y_SCperIC, calc_second_order=False, print_to_console=False)
 
     sobol_data = {
         "Parameter": [n.replace('$', '').replace('\\', '') for n in PROBLEM["names"]],
-        "R0_S1": Si_R0["S1"], "R0_S1_conf": Si_R0["S1_conf"],
-        "R0_ST": Si_R0["ST"], "R0_ST_conf": Si_R0["ST_conf"],
+        "SCperIC_S1": Si_SCperIC["S1"], "SCperIC_S1_conf": Si_SCperIC["S1_conf"],
+        "SCperIC_ST": Si_SCperIC["ST"], "SCperIC_ST_conf": Si_SCperIC["ST_conf"],
         "Pmax_S1": Si_P["S1"], "Pmax_S1_conf": Si_P["S1_conf"],
         "Pmax_ST": Si_P["ST"], "Pmax_ST_conf": Si_P["ST_conf"],
         "Sfinal_S1": Si_S["S1"], "Sfinal_S1_conf": Si_S["S1_conf"],
@@ -338,7 +338,7 @@ def cmd_analyze(args):
     csv_path = os.path.join(FIGURES_DIR, "sobol_analysis_data.csv")
     df_sobol.to_csv(csv_path, index=False)
 
-    plot_single_sobol(Si_R0, PROBLEM, r"Sensitivity: Empirical $R_0$", f'sobol_R0_{NAME_APPEND}.pdf')
+    plot_single_sobol(Si_SCperIC, PROBLEM, r"Sensitivity: Secondary Cases per Initial Infection", f'sobol_SCperIC_{NAME_APPEND}.pdf')
     plot_single_sobol(Si_P, PROBLEM, r"Sensitivity: Peak Prevalence ($P_{\max}$)", f'sobol_Pmax_{NAME_APPEND}.pdf')
     plot_single_sobol(Si_S, PROBLEM, r"Sensitivity: Final Persistence ($S_{\text{final}}$)", f'sobol_Sfinal_{NAME_APPEND}.pdf')
     plot_single_sobol(Si_M, PROBLEM, r"Sensitivity: Final Mortality ($M_{\text{final}}$)", f'sobol_Mfinal_{NAME_APPEND}.pdf')

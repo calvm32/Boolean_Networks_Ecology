@@ -107,7 +107,7 @@ def main():
     Y_Pmax = np.zeros(len(param_values))
     Y_Sfinal = np.zeros(len(param_values))
     Y_Mfinal = np.zeros(len(param_values))
-    Y_R0 = np.zeros(len(param_values))
+    Y_SCperIC = np.zeros(len(param_values))
 
     parameters = sample_params()
 
@@ -134,7 +134,7 @@ def main():
         Y_Pmax[i]   = m["P_max"]
         Y_Sfinal[i] = m["S_final"]
         Y_Mfinal[i] = m["M_final"]
-        Y_R0[i]     = m["SC_per_index_case"]
+        Y_SCperIC[i]     = m["SC_per_index_case"]
 
         if i % 10 == 0:
             print(f"Sobol run {i}/{len(param_values)}")
@@ -142,12 +142,12 @@ def main():
     Si_P = sobol.analyze(problem, Y_Pmax, calc_second_order=False, print_to_console=False)
     Si_S = sobol.analyze(problem, Y_Sfinal, calc_second_order=False, print_to_console=False)
     Si_M = sobol.analyze(problem, Y_Mfinal, calc_second_order=False, print_to_console=False)
-    Si_R0 = sobol.analyze(problem, Y_R0, calc_second_order=False, print_to_console=False)
+    Si_SCperIC = sobol.analyze(problem, Y_SCperIC, calc_second_order=False, print_to_console=False)
 
     sobol_data = {
         "Parameter": [n.replace('$', '').replace('\\', '') for n in problem["names"]],
-        "R0_S1": Si_R0["S1"], "R0_S1_conf": Si_R0["S1_conf"],
-        "R0_ST": Si_R0["ST"], "R0_ST_conf": Si_R0["ST_conf"],
+        "SCperIC_S1": Si_SCperIC["S1"], "SCperIC_S1_conf": Si_SCperIC["S1_conf"],
+        "SCperIC_ST": Si_SCperIC["ST"], "SCperIC_ST_conf": Si_SCperIC["ST_conf"],
         "Pmax_S1": Si_P["S1"], "Pmax_S1_conf": Si_P["S1_conf"],
         "Pmax_ST": Si_P["ST"], "Pmax_ST_conf": Si_P["ST_conf"],
         "Sfinal_S1": Si_S["S1"], "Sfinal_S1_conf": Si_S["S1_conf"],
@@ -184,7 +184,7 @@ def main():
         fig.savefig(out_path, bbox_inches="tight", pad_inches=0.1)
         plt.close(fig)
 
-    plot_single_sobol(Si_R0, problem, r"Sensitivity: Empirical $R_0$", f'sobol_R0_{NAME_APPEND}.pdf')
+    plot_single_sobol(Si_SCperIC, problem, r"Sensitivity: Secondary Cases per Initial Infection", f'sobol_SCperIC_{NAME_APPEND}.pdf')
     plot_single_sobol(Si_P, problem, r"Sensitivity: Peak Prevalence ($P_{\max}$)", f'sobol_Pmax_{NAME_APPEND}.pdf')
     plot_single_sobol(Si_S, problem, r"Sensitivity: Final Persistence ($S_{\text{final}}$)", f'sobol_Sfinal_{NAME_APPEND}.pdf')
     plot_single_sobol(Si_M, problem, r"Sensitivity: Final Mortality ($M_{\text{final}}$)", f'sobol_Mfinal_{NAME_APPEND}.pdf')

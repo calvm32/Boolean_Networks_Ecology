@@ -117,9 +117,9 @@ def compute_metrics(history, Hi_list, frac_infected):
     with np.errstate(invalid='ignore', divide='ignore'):
         I_rate = np.where(alive > 0, I_new / alive, 0.0)            # per-capita rate
 
-    # -------------------------------------------------------
-    # 5. R0 reproduction number: secondary inf. by single bat
-    # -------------------------------------------------------
+    # -------------------------------------------------------------
+    # 5. R0 reproduction number PROXY: secondary inf. by single bat
+    # -------------------------------------------------------------
     num_index = sum(round(count * frac_infected) for count, _ in Hi_list)   # same rounding as make_initial_state
     SC_per_index_case = history.get("SC", 0) / num_index if num_index > 0 else 0
     
